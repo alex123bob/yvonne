@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✨ 巴啦啦小魔仙魔法认字课堂 ✨</title>
+    <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --pink-primary: #ff69b4;
+            --pink-light: #ffb6c1;
+            --purple-primary: #9370db;
+            --purple-light: #e6e6fa;
+            --yellow-magic: #ffd700;
+            --blue-magic: #87ceeb;
+        }
+
+        body {
+            font-family: 'ZCOOL KuaiLe', 'Ma Shan Zheng', cursive;
+            background: linear-gradient(135deg, #ffe4e1 0%, #e6e6fa 50%, #ffe4e1 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 魔法星星背景 */
+        .magic-stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .star {
+            position: absolute;
+            color: var(--yellow-magic);
+            font-size: 20px;
+            animation: twinkle 2s infinite, float 4s ease-in-out infinite;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.3); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        /* 魔法光晕 */
+        .magic-glow {
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(255,105,180,0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.5); opacity: 0.8; }
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* 标题 */
+        .main-title {
+            text-align: center;
+            font-size: 3.5rem;
+            background: linear-gradient(45deg, #ff1493, #ff69b4, #9370db, #ff1493);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradient-shift 3s ease infinite, bounce-title 2s ease-in-out infinite;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.1);
+            margin-bottom: 10px;
+            letter-spacing: 5px;
+        }
+
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes bounce-title {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 1.5rem;
+            color: #9370db;
+            margin-bottom: 20px;
+            background: rgba(255,255,255,0.8);
+            display: inline-block;
+            padding: 10px 30px;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(147,112,219,0.3);
+            border: 3px solid var(--pink-light);
+            position: relative;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .subtitle::before, .subtitle::after {
+            content: '✨';
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+            animation: spin 2s linear infinite;
+        }
+
+        .subtitle::before { left: 10px; }
+        .subtitle::after { right: 10px; }
+
+        @keyframes spin {
+            from { transform: translateY(-50%) rotate(0deg); }
+            to { transform: translateY(-50%) rotate(360deg); }
+        }
+
+        /* 幻灯片系统 */
+        .slideshow-container {
+            position: relative;
+            background: rgba(255,255,255,0.9);
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(147,112,219,0.2), inset 0 0 0 4px rgba(255,182,193,0.5), 0 0 30px rgba(255,105,180,0.2);
+            min-height: 650px;
+            backdrop-filter: blur(10px);
+            border: 4px solid transparent;
+            background-clip: padding-box;
+            position: relative;
+        }
+
+        .slideshow-container::before {
+            content: '';
+            position: absolute;
+            top: -4px; left: -4px; right: -4px; bottom: -4px;
+            background: linear-gradient(45deg, #ff69b4, #9370db, #ff1493, #9370db);
+            border-radius: 34px;
+            z-index: -1;
+            animation: border-glow 3s linear infinite;
+        }
+
+        @keyframes border-glow {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+
+        .slide {
+            display: none;
+            animation: magic-appear 0.8s ease;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes magic-appear {
+            0% { opacity: 0; transform: scale(0.8) rotate(-5deg); }
+            50% { transform: scale(1.05) rotate(2deg); }
+            100% { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+
+        /* 进度条 */
+        .progress-wand {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .wand-segment {
+            width: 40px;
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .wand-segment.active {
+            background: linear-gradient(90deg, #ff69b4, #9370db);
+            box-shadow: 0 0 10px rgba(255,105,180,0.6);
+            transform: scale(1.2);
+        }
+
+        .wand-segment.active::after {
+            content: '⭐';
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            animation: star-bounce 0.5s ease infinite alternate;
+        }
+
+        @keyframes star-bounce {
+            from { transform: translateX(-50%) translateY(0); }
+            to { transform: translateX(-50%) translateY(-5px); }
+        }
+
+        /* 导航按钮 */
+        .nav-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .magic-btn {
+            background: linear-gradient(135deg, #ff69b4 0%, #ff1493 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.3rem;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(255,20,147,0.3), 0 0 0 4px rgba(255,255,255,0.5), inset 0 -5px 10px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            font-family: 'ZCOOL KuaiLe', cursive;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .magic-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 12px 30px rgba(255,20,147,0.4), 0 0 0 4px rgba(255,255,255,0.8), 0 0 20px rgba(255,105,180,0.6);
+        }
+
+        .magic-btn::before {
+            content: '🪄';
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+        }
+
+        .magic-btn.next::before { content: '✨'; left: auto; right: 15px; }
+
+        .magic-btn.purple {
+            background: linear-gradient(135deg, #9370db 0%, #8a2be2 100%);
+            box-shadow: 0 8px 20px rgba(147,112,219,0.3), 0 0 0 4px rgba(255,255,255,0.5);
+        }
+
+        .magic-btn.purple:hover {
+            box-shadow: 0 12px 30px rgba(147,112,219,0.4), 0 0 0 4px rgba(255,255,255,0.8), 0 0 20px rgba(147,112,219,0.6);
+        }
+
+        /* 内容样式 */
+        .slide-title {
+            text-align: center;
+            font-size: 2.5rem;
+            color: #ff1493;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .slide-title::before, .slide-title::after {
+            content: '💖';
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 2rem;
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+
+        .slide-title::before { left: 20px; }
+        .slide-title::after { right: 20px; }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: translateY(-50%) scale(1); }
+            50% { transform: translateY(-50%) scale(1.2); }
+        }
+
+        /* 角色介绍 */
+        .fairy-container {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .fairy-card {
+            text-align: center;
+            background: linear-gradient(135deg, rgba(255,182,193,0.3) 0%, rgba(230,230,250,0.3) 100%);
+            padding: 25px;
+            border-radius: 25px;
+            border: 3px solid rgba(255,255,255,0.8);
+            box-shadow: 0 10px 30px rgba(147,112,219,0.2);
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .fairy-card:hover {
+            transform: translateY(-10px) rotate(3deg) scale(1.05);
+            box-shadow: 0 15px 40px rgba(255,105,180,0.3);
+        }
+
+        .fairy-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,215,0,0.3) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .fairy-card:hover::before {
+            opacity: 1;
+        }
+
+        .fairy-avatar {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1), inset 0 0 20px rgba(255,255,255,0.5);
+            border: 4px solid white;
+            position: relative;
+            animation: fairy-float 3s ease-in-out infinite;
+        }
+
+        @keyframes fairy-float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .fairy-avatar.meiqi { background: linear-gradient(135deg, #ff69b4, #ffb6c1); }
+        .fairy-avatar.xuefei { background: linear-gradient(135deg, #9370db, #e6e6fa); }
+        .fairy-avatar.lan { background: linear-gradient(135deg, #87ceeb, #e0f7fa); }
+        .fairy-avatar.yellow { background: linear-gradient(135deg, #ffd700, #fffacd); }
+
+        .fairy-name {
+            font-size: 1.8rem;
+            color: #ff1493;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .fairy-color {
+            font-size: 1rem;
+            color: #9370db;
+            background: rgba(255,255,255,0.6);
+            padding: 5px 15px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        /* 汉字学习卡片 */
+        .char-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .char-card {
+            background: linear-gradient(135deg, #fff0f5 0%, #f0f8ff 100%);
+            border-radius: 25px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 4px solid transparent;
+            background-clip: padding-box;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(147,112,219,0.15);
+        }
+
+        .char-card::before {
+            content: '';
+            position: absolute;
+            top: -4px; left: -4px; right: -4px; bottom: -4px;
+            background: linear-gradient(45deg, #ff69b4, #9370db, #ff1493);
+            border-radius: 29px;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .char-card:hover::before {
+            opacity: 1;
+        }
+
+        .char-card:hover {
+            transform: translateY(-15px) scale(1.08);
+            box-shadow: 0 20px 40px rgba(255,105,180,0.25);
+        }
+
+        .char-display {
+            font-size: 5rem;
+            color: #ff1493;
+            margin: 10px 0;
+            text-shadow: 3px 3px 0px rgba(147,112,219,0.2);
+            font-family: 'Ma Shan Zheng', cursive;
+            transition: transform 0.3s;
+        }
+
+        .char-card:hover .char-display {
+            transform: scale(1.2) rotate(-5deg);
+            animation: char-magic 0.5s ease;
+        }
+
+        @keyframes char-magic {
+            0% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.3) rotate(10deg); }
+            100% { transform: scale(1.2) rotate(-5deg); }
+        }
+
+        .char-pinyin {
+            font-size: 1.5rem;
+            color: #9370db;
+            font-weight: bold;
+            margin: 10px 0;
+            letter-spacing: 2px;
+        }
+
+        .char-meaning {
+            font-size: 1.1rem;
+            color: #666;
+            background: rgba(255,255,255,0.8);
+            padding: 8px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        .char-strokes {
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: #ff69b4;
+            background: rgba(255,182,193,0.2);
+            padding: 5px 10px;
+            border-radius: 15px;
+        }
+
+        /* 魔法写字板 */
+        .writing-board {
+            background: linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(230,230,250,0.9) 100%);
+            border-radius: 25px;
+            padding: 30px;
+            margin: 20px 0;
+            border: 3px dashed #ff69b4;
+            text-align: center;
+            position: relative;
+        }
+
+        .writing-area {
+            width: 250px;
+            height: 250px;
+            background: 
+                linear-gradient(90deg, rgba(255,182,193,0.1) 1px, transparent 1px),
+                linear-gradient(rgba(255,182,193,0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            background-color: rgba(255,255,255,0.8);
+            border: 3px solid #ff69b4;
+            border-radius: 15px;
+            margin: 20px auto;
+            position: relative;
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        .writing-tools {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .tool-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 3px solid white;
+            cursor: pointer;
+            font-size: 1.5rem;
+            transition: all 0.3s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .tool-btn:hover {
+            transform: scale(1.2);
+        }
+
+        .tool-btn.active {
+            transform: scale(1.3);
+            box-shadow: 0 0 15px rgba(255,105,180,0.6);
+        }
+
+        /* 游戏区域 */
+        .game-container {
+            background: rgba(255,255,255,0.6);
+            border-radius: 25px;
+            padding: 30px;
+            margin: 20px 0;
+            border: 3px solid rgba(255,182,193,0.5);
+        }
+
+        .memory-game {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            max-width: 500px;
+            margin: 20px auto;
+        }
+
+        .memory-card {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #ff69b4, #9370db);
+            border-radius: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border: 3px solid white;
+            position: relative;
+            transform-style: preserve-3d;
+        }
+
+        .memory-card:hover {
+            transform: scale(1.05);
+        }
+
+        .memory-card.flipped {
+            background: white;
+            transform: rotateY(180deg);
+        }
+
+        .memory-card.matched {
+            background: linear-gradient(135deg, #90ee90, #98fb98);
+            animation: match-glow 0.5s ease;
+            pointer-events: none;
+        }
+
+        @keyframes match-glow {
+            0% { box-shadow: 0 0 0 rgba(144,238,144,0); }
+            50% { box-shadow: 0 0 30px rgba(144,238,144,0.8); }
+            100% { box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        }
+
+        /* 音频按钮 */
+        .audio-btn {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.3rem;
+            box-shadow: 0 4px 10px rgba(255,215,0,0.4);
+            transition: all 0.3s;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+
+        .audio-btn:hover {
+            transform: scale(1.2) rotate(15deg);
+            box-shadow: 0 6px 15px rgba(255,215,0,0.6);
+        }
+
+        /* 庆祝动画 */
+        .celebration {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 8rem;
+            pointer-events: none;
+            z-index: 1000;
+            display: none;
+            animation: celebrate 1.5s ease-out forwards;
+        }
+
+        @keyframes celebrate {
+            0% { transform: translate(-50%, -50%) scale(0) rotate(0deg); opacity: 1; }
+            25% { transform: translate(-50%, -50%) scale(1.5) rotate(90deg); }
+            50% { transform: translate(-50%, -50%) scale(1.2) rotate(180deg); }
+            75% { transform: translate(-50%, -50%) scale(1.4) rotate(270deg); }
+            100% { transform: translate(-50%, -50%) scale(0) rotate(360deg); opacity: 0; }
+        }
+
+        /* 奖励星星 */
+        .star-reward {
+            position: fixed;
+            font-size: 3rem;
+            pointer-events: none;
+            z-index: 999;
+            animation: star-fly 1s ease-out forwards;
+        }
+
+        @keyframes star-fly {
+            0% { transform: scale(0) rotate(0deg); opacity: 1; }
+            100% { transform: scale(1.5) rotate(360deg) translateY(-100px); opacity: 0; }
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .main-title { font-size: 2.2rem; }
+            .slide-title { font-size: 1.8rem; }
+            .char-display { font-size: 3.5rem; }
+            .memory-game { grid-template-columns: repeat(3, 1fr); }
+            .fairy-container { flex-direction: column; }
+        }
+
+        /* 特殊效果 */
+        .rainbow-text {
+            background: linear-gradient(45deg, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #9400d3);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: rainbow 3s ease infinite;
+        }
+
+        @keyframes rainbow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .magic-sparkle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: white;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: sparkle-trail 1s ease-out forwards;
+        }
+
+        @keyframes sparkle-trail {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(0) translate(var(--tx), var(--ty)); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 魔法背景 -->
+    <div class="magic-stars" id="magicStars"></div>
+    <div class="magic-glow" style="top: 10%; left: 10%;"></div>
+    <div class="magic-glow" style="bottom: 10%; right: 10%; animation-delay: 2s;"></div>
+
+    <!-- 庆祝动画 -->
+    <div class="celebration" id="celebration">🎉✨🌟</div>
+
+    <div class="container">
+        <h1 class="main-title">✨ 巴啦啦小魔仙 ✨</h1>
+        <p class="subtitle">魔法认字课堂</p>
+
+        <!-- 进度魔杖 -->
+        <div class="progress-wand">
+            <div class="wand-segment active"></div>
+            <div class="wand-segment"></div>
+            <div class="wand-segment"></div>
+            <div class="wand-segment"></div>
+            <div class="wand-segment"></div>
+            <div class="wand-segment"></div>
+            <div class="wand-segment"></div>
+        </div>
+
+        <div class="slideshow-container">
+            <!-- 幻灯片1: 欢迎 -->
+            <div class="slide active" id="slide-0">
+                <h2 class="slide-title">巴啦啦能量！启动！</h2>
+                <div style="text-align: center; padding: 40px;">
+                    <div style="font-size: 7rem; margin: 20px 0; animation: bounce-title 2s infinite;">🧚‍♀️✨🦄</div>
+                    <p style="font-size: 1.6rem; color: #ff1493; margin: 20px 0; line-height: 1.8;">
+                        小朋友，你好！<br>
+                        我是美琪！欢迎来到魔法世界！<br>
+                        让我们一起学习神奇的汉字吧！
+                    </p>
+                    <div style="margin: 30px 0; background: rgba(255,182,193,0.2); padding: 20px; border-radius: 20px;">
+                        <p style="color: #9370db; font-size: 1.2rem;">今天要学习：</p>
+                        <p style="color: #ff1493; font-size: 1.4rem; margin-top: 10px;">
+                            🌟 基础汉字（一、二、三、人、口、手）<br>
+                            🎨 魔法写字 ✍️<br>
+                            🎮 趣味游戏 🎯
+                        </p>
+                    </div>
+                    <button class="magic-btn" onclick="nextSlide()">开始变身！</button>
+                </div>
+            </div>
+
+            <!-- 幻灯片2: 小魔仙介绍 -->
+            <div class="slide" id="slide-1">
+                <h2 class="slide-title">认识小魔仙</h2>
+                <div class="fairy-container">
+                    <div class="fairy-card" onclick="speak('美琪')">
+                        <div class="fairy-avatar meiqi">🧚‍♀️</div>
+                        <div class="fairy-name">美琪</div>
+                        <div class="fairy-color">粉色魔法</div>
+                    </div>
+                    <div class="fairy-card" onclick="speak('美雪')">
+                        <div class="fairy-avatar xuefei">🧚‍♀️</div>
+                        <div class="fairy-name">美雪</div>
+                        <div class="fairy-color">紫色魔法</div>
+                    </div>
+                    <div class="fairy-card" onclick="speak('贝贝')">
+                        <div class="fairy-avatar lan">🧚‍♀️</div>
+                        <div class="fairy-name">贝贝</div>
+                        <div class="fairy-color">蓝色魔法</div>
+                    </div>
+                    <div class="fairy-card" onclick="speak('小蓝')">
+                        <div class="fairy-avatar yellow">🧚‍♀️</div>
+                        <div class="fairy-name">小蓝</div>
+                        <div class="fairy-color">黄色魔法</div>
+                    </div>
+                </div>
+                <div style="text-align: center; margin-top: 30px; background: rgba(255,255,255,0.6); padding: 20px; border-radius: 20px;">
+                    <p style="color: #9370db; font-size: 1.3rem; margin-bottom: 15px;">点击小魔仙，听听她们的名字！</p>
+                    <p style="color: #ff1493; font-size: 1.1rem;">我们一起喊出口号：</p>
+                    <p style="color: #ff1493; font-size: 1.5rem; margin-top: 10px; font-weight: bold;" class="rainbow-text">
+                        巴啦啦能量！沙罗沙罗！小魔仙全身变！
+                    </p>
+                    <button class="audio-btn" onclick="speak('巴啦啦能量！沙罗沙罗！小魔仙全身变！')" style="margin-top: 15px;">🔊</button>
+                </div>
+            </div>
+
+            <!-- 幻灯片3: 数字汉字 -->
+            <div class="slide" id="slide-2">
+                <h2 class="slide-title">魔法数字 📒</h2>
+                <p style="text-align: center; color: #9370db; font-size: 1.2rem; margin-bottom: 20px;">
+                    点击卡片，学习魔法数字！
+                </p>
+
+                <div class="char-grid">
+                    <div class="char-card" onclick="learnChar(this, '一', 'yī', 'one', 1)">
+                        <div class="char-display">一</div>
+                        <div class="char-pinyin">yī</div>
+                        <div class="char-meaning">one / 1</div>
+                        <div class="char-strokes">1 画</div>
+                        <button class="audio-btn" onclick="event.stopPropagation(); speak('一')">🔊</button>
+                    </div>
+
+                    <div class="char-card" onclick="learnChar(this, '二', 'èr', 'two', 2)">
+                        <div class="char-display">二</div>
+                        <div class="char-pinyin">èr</div>
+                        <div class="char-meaning">two / 2</div>
+                        <div class="char-strokes">2 画</div>
+                        <button class="audio-btn" onclick="event.stopPropagation(); speak('二')">🔊</button>
+                    </div>
+
+                    <div class="char-card" onclick="learnChar(this, '三', 'sān', 'three', 3)">
+                        <div class="char-display">三</div>
+                        <div class="char-pinyin">sān</div>
+                        <div class="char-meaning">three / 3</div>
+                        <div class="char-strokes">3 画</div>
+                        <button class="audio-btn" onclick="event.stopPropagation(); speak('三')">🔊</button>
+                    </div>
+                </div>
+
+                <div style="background: rgba(255,182,193,0.2); padding: 20px; border-radius: 20px; margin-top: 30px; text-align: center;">
+                    <p style="color: #ff1493; font-size: 1.3rem; margin-bottom: 15px;">🎯 小知识：一、二、三就像魔法棒画的横线！</p>
+                    <p style="color: #9370db; font-size: 1.1rem;">一像魔法棒挥一下，二像挥两下，三像挥三下！</p>
+                </div>
+            </div>
+
+            <!-- 幻灯片4: 身体部位 -->
+            <div class="slide" id="slide-3">
+                <h2 class="slide-title">身体魔法 🧠</h2>
+                <p style="text-align: center; color: #9370db; font-size: 1.2rem; margin-bottom: 20px;">
+                    认识我们的身体！摸摸看！
+                </p>
+
+                <div class="char-grid">
+                    <div class="char-card" onclick="learnChar(this, '人', 'rén', 'person', 2)">
+                        <div class="char-display">人</div>
+                        <div class="char-pinyin">rén</div>
+                        <div class="char-meaning">person / 人</div>
+                        <div class="char-strokes">2 画</div>
+                        <button class="audio-btn" onclick="event.stopPropagation(); speak('人')">🔊</button>
+                    </div>
+
+                    <div class="char-card" onclick="learnChar(this, '口', 'kǒu', 'mouth', 3)">
+                        <div class="char-display">口</div>
+                        <div class="char-pinyin">kǒu</div>
+                        <div class="char-meaning">mouth / 嘴巴</div>
+                        <div class="char-strokes">3 画</div>
+                        <button class="audio-btn" onclick="event.stopPropagation(); speak('口')">🔊</button>
+                    </div>
+
+                    <div class="char-card" onclick="learnChar(this, '手', 'shǒu', 'hand', 4)">
+                        <div class="char-display">手</div>
+                        <div class="char-pinyin">shǒu</div>
+                        <div class="char-meaning">hand / 手</div>
+                        <div class="char-strokes">4 画</div>
+                        <button class="audio-btn" onclick="event.stopPropagation(); speak('手')">🔊</button>
+                    </div>
+                </div>
+
+                <div style="background: rgba(147,112,219,0.1); padding: 20px; border-radius: 20px; margin-top: 30px;">
+                    <p style="color: #ff1493; font-size: 1.3rem; text-align: center; margin-bottom: 15px;">🪄 动作时间！</p>
+                    <div style="display: flex; justify-content: space-around; flex-wrap: wrap; gap: 15px;">
+                        <button class="magic-btn purple" onclick="speak('这是人'); showAction('🧠')">指一指：人</button>
+                        <button class="magic-btn purple" onclick="speak('这是口'); showAction('👄')">摸一摸：口</button>
+                        <button class="magic-btn purple" onclick="speak('这是手'); showAction('🖐️')">挥一挥：手</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 幻灯片5: 魔法写字 -->
+            <div class="slide" id="slide-4">
+                <h2 class="slide-title">魔法写字板 ✍️</h2>
+                <p style="text-align: center; color: #9370db; font-size: 1.2rem; margin-bottom: 20px;">
+                    用手指或鼠标跟着写！巴啦啦能量！
+                </p>
+
+                <div class="writing-board">
+                    <div style="display: flex; justify-content: center; gap: 20px; margin-bottom: 20px; flex-wrap: wrap;">
+                        <div class="char-display" id="targetChar" style="font-size: 4rem; color: #ff1493;">一</div>
+                        <div>
+                            <p style="color: #9370db; font-size: 1.2rem;">当前练习</p>
+                            <p style="color: #ff1493; font-size: 1.5rem; font-weight: bold;" id="charInfo">一 (yī)</p>
+                        </div>
+                    </div>
+
+                    <canvas class="writing-area" id="writingCanvas" width="250" height="250"></canvas>
+
+                    <div class="writing-tools">
+                        <button class="tool-btn active" style="background: #ff1493;" onclick="setColor('#ff1493')" title="粉色">🖌️</button>
+                        <button class="tool-btn" style="background: #9370db;" onclick="setColor('#9370db')" title="紫色">🖌️</button>
+                        <button class="tool-btn" style="background: #ffd700;" onclick="setColor('#ffd700')" title="金色">🖌️</button>
+                        <button class="tool-btn" style="background: #87ceeb;" onclick="setColor('#87ceeb')" title="蓝色">🖌️</button>
+                        <button class="tool-btn" style="background: #fff; border: 2px solid #ccc;" onclick="clearCanvas()" title="擦除">🧽</button>
+                    </div>
+
+                    <div style="margin-top: 20px;">
+                        <button class="magic-btn" onclick="changePracticeChar()">换一个字</button>
+                        <button class="magic-btn purple" onclick="checkWriting()">魔法检查</button>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 20px; color: #9370db;">
+                    <p>💡 提示：按照笔画顺序写，就像挥动魔法棒！</p>
+                </div>
+            </div>
+
+            <!-- 幻灯片6: 记忆游戏 -->
+            <div class="slide" id="slide-5">
+                <h2 class="slide-title">记忆魔法阵 🧩</h2>
+                <p style="text-align: center; color: #9370db; font-size: 1.2rem; margin-bottom: 20px;">
+                    翻开卡片，找到相同的汉字！
+                </p>
+
+                <div class="game-container">
+                    <div class="memory-game" id="memoryGame">
+                        <!-- 卡片由JS生成 -->
+                    </div>
+                    <div style="text-align: center; margin-top: 20px;">
+                        <p style="color: #ff1493; font-size: 1.2rem;">找到配对: <span id="matchCount" style="font-size: 1.5rem; font-weight: bold;">0</span> / 6</p>
+                        <button class="magic-btn" onclick="initMemoryGame()" style="margin-top: 15px;">重新开始</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 幻灯片7: 完成 -->
+            <div class="slide" id="slide-6">
+                <h2 class="slide-title">巴啦啦能量！完成！</h2>
+                <div style="text-align: center; padding: 40px;">
+                    <div style="font-size: 7rem; margin: 20px 0; animation: bounce-title 1s infinite;">🏆👑✨</div>
+
+                    <div style="background: linear-gradient(135deg, rgba(255,182,193,0.3) 0%, rgba(230,230,250,0.3) 100%); padding: 30px; border-radius: 25px; margin: 30px 0; border: 3px solid rgba(255,255,255,0.8);">
+                        <h3 style="color: #ff1493; margin-bottom: 20px; font-size: 1.8rem;">🌟 恭喜你获得魔法认字证书！</h3>
+                        <div style="font-size: 2rem; margin: 20px 0;">
+                            <span class="rainbow-text">一 二 三 人 口 手</span>
+                        </div>
+                        <p style="color: #9370db; font-size: 1.3rem; line-height: 2;">
+                            你已经学会了6个魔法汉字！<br>
+                            你是真正的小魔仙了！<br>
+                            继续加油，下次学习更多魔法！
+                        </p>
+                    </div>
+
+                    <div style="margin: 30px 0;">
+                        <p style="color: #ff1493; font-size: 1.2rem; margin-bottom: 15px;">分享你的成就：</p>
+                        <button class="magic-btn" onclick="speak('我是巴啦啦小魔仙，我学会了六个汉字！')">
+                            🔊 喊出魔法口号
+                        </button>
+                    </div>
+
+                    <button class="magic-btn purple" onclick="goToSlide(0)" style="margin-top: 20px;">再学一次</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="nav-buttons">
+            <button class="magic-btn purple" onclick="prevSlide()">🪄 上一页</button>
+            <button class="magic-btn next" onclick="nextSlide()">下一页 ✨</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const totalSlides = 7;
+        let currentColor = '#ff1493';
+        let isDrawing = false;
+        let practiceChars = [
+            {char: '一', pinyin: 'yī'},
+            {char: '二', pinyin: 'èr'},
+            {char: '三', pinyin: 'sān'},
+            {char: '人', pinyin: 'rén'},
+            {char: '口', pinyin: 'kǒu'},
+            {char: '手', pinyin: 'shǒu'}
+        ];
+        let currentPracticeIndex = 0;
+
+        // 创建魔法星星
+        function createStars() {
+            const container = document.getElementById('magicStars');
+            const symbols = ['⭐', '✨', '🌟', '💫', '⚡', '❄️'];
+            for (let i = 0; i < 30; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.innerHTML = symbols[Math.floor(Math.random() * symbols.length)];
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 2 + 's';
+                star.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                container.appendChild(star);
+            }
+        }
+
+        // 语音合成
+        function speak(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'zh-CN';
+                utterance.rate = 0.8;
+                utterance.pitch = 1.3;
+                utterance.volume = 1;
+                const voices = window.speechSynthesis.getVoices();
+                const chineseVoice = voices.find(v => v.lang.includes('zh')) || voices[0];
+                if (chineseVoice) utterance.voice = chineseVoice;
+                window.speechSynthesis.speak(utterance);
+                createSparkles(event?.clientX || window.innerWidth/2, event?.clientY || window.innerHeight/2);
+            }
+        }
+
+        // 创建闪光效果
+        function createSparkles(x, y) {
+            for (let i = 0; i < 8; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.className = 'magic-sparkle';
+                sparkle.style.left = x + 'px';
+                sparkle.style.top = y + 'px';
+                sparkle.style.setProperty('--tx', (Math.random() - 0.5) * 100 + 'px');
+                sparkle.style.setProperty('--ty', (Math.random() - 0.5) * 100 + 'px');
+                document.body.appendChild(sparkle);
+                setTimeout(() => sparkle.remove(), 1000);
+            }
+        }
+
+        // 学习汉字
+        function learnChar(element, char, pinyin, meaning, strokes) {
+            speak(char);
+            element.style.animation = 'none';
+            setTimeout(() => {
+                element.style.animation = 'char-magic 0.5s ease';
+            }, 10);
+            const rect = element.getBoundingClientRect();
+            createRewardStar(rect.left + rect.width/2, rect.top);
+        }
+
+        // 创建奖励星星
+        function createRewardStar(x, y) {
+            const star = document.createElement('div');
+            star.className = 'star-reward';
+            star.innerHTML = '⭐';
+            star.style.left = x + 'px';
+            star.style.top = y + 'px';
+            document.body.appendChild(star);
+            setTimeout(() => star.remove(), 1000);
+        }
+
+        // 显示动作表情
+        function showAction(emoji) {
+            const cel = document.getElementById('celebration');
+            cel.innerHTML = emoji;
+            cel.style.display = 'block';
+            setTimeout(() => cel.style.display = 'none', 1000);
+        }
+
+        // 幻灯片控制
+        function showSlide(n) {
+            const slides = document.querySelectorAll('.slide');
+            const segments = document.querySelectorAll('.wand-segment');
+            if (n >= totalSlides) currentSlide = 0;
+            if (n < 0) currentSlide = totalSlides - 1;
+            slides.forEach(s => s.classList.remove('active'));
+            segments.forEach(s => s.classList.remove('active'));
+            slides[currentSlide].classList.add('active');
+            for (let i = 0; i <= currentSlide; i++) {
+                if (segments[i]) segments[i].classList.add('active');
+            }
+            if (currentSlide === 5) initMemoryGame();
+            if (currentSlide === 4) initCanvas();
+        }
+
+        function nextSlide() {
+            currentSlide++;
+            showSlide(currentSlide);
+        }
+
+        function prevSlide() {
+            currentSlide--;
+            showSlide(currentSlide);
+        }
+
+        function goToSlide(n) {
+            currentSlide = n;
+            showSlide(currentSlide);
+        }
+
+        // 写字板功能
+        function initCanvas() {
+            const canvas = document.getElementById('writingCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = 8;
+            canvas.onmousedown = startDrawing;
+            canvas.onmousemove = draw;
+            canvas.onmouseup = stopDrawing;
+            canvas.onmouseleave = stopDrawing;
+            canvas.ontouchstart = (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                const mouseEvent = new MouseEvent('mousedown', {
+                    clientX: touch.clientX,
+                    clientY: touch.clientY
+                });
+                canvas.dispatchEvent(mouseEvent);
+            };
+            canvas.ontouchmove = (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                const mouseEvent = new MouseEvent('mousemove', {
+                    clientX: touch.clientX,
+                    clientY: touch.clientY
+                });
+                canvas.dispatchEvent(mouseEvent);
+            };
+            canvas.ontouchend = stopDrawing;
+        }
+
+        function startDrawing(e) {
+            isDrawing = true;
+            const canvas = document.getElementById('writingCanvas');
+            const ctx = canvas.getContext('2d');
+            const rect = canvas.getBoundingClientRect();
+            ctx.beginPath();
+            ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            const canvas = document.getElementById('writingCanvas');
+            const ctx = canvas.getContext('2d');
+            const rect = canvas.getBoundingClientRect();
+            ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+            ctx.strokeStyle = currentColor;
+            ctx.stroke();
+            if (Math.random() > 0.7) {
+                createSparkles(e.clientX, e.clientY);
+            }
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+        }
+
+        function setColor(color) {
+            currentColor = color;
+            document.querySelectorAll('.tool-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function clearCanvas() {
+            const canvas = document.getElementById('writingCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function changePracticeChar() {
+            currentPracticeIndex = (currentPracticeIndex + 1) % practiceChars.length;
+            const char = practiceChars[currentPracticeIndex];
+            document.getElementById('targetChar').textContent = char.char;
+            document.getElementById('charInfo').textContent = `${char.char} (${char.pinyin})`;
+            clearCanvas();
+            speak(char.char);
+        }
+
+        function checkWriting() {
+            speak('写得真棒！');
+            showCelebration();
+        }
+
+        // 记忆游戏
+        let memoryCards = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+
+        function initMemoryGame() {
+            const gameContainer = document.getElementById('memoryGame');
+            gameContainer.innerHTML = '';
+            matchedPairs = 0;
+            document.getElementById('matchCount').textContent = '0';
+            const chars = ['一', '二', '三', '人', '口', '手'];
+            const pairs = [...chars, ...chars];
+            pairs.sort(() => Math.random() - 0.5);
+            pairs.forEach((char, index) => {
+                const card = document.createElement('div');
+                card.className = 'memory-card';
+                card.dataset.char = char;
+                card.dataset.index = index;
+                card.innerHTML = '✨';
+                card.onclick = () => flipCard(card);
+                gameContainer.appendChild(card);
+            });
+        }
+
+        function flipCard(card) {
+            if (card.classList.contains('flipped') || card.classList.contains('matched') || flippedCards.length >= 2) return;
+            card.classList.add('flipped');
+            card.textContent = card.dataset.char;
+            flippedCards.push(card);
+            if (flippedCards.length === 2) {
+                setTimeout(checkMatch, 800);
+            }
+        }
+
+        function checkMatch() {
+            const [card1, card2] = flippedCards;
+            if (card1.dataset.char === card2.dataset.char) {
+                card1.classList.add('matched');
+                card2.classList.add('matched');
+                matchedPairs++;
+                document.getElementById('matchCount').textContent = matchedPairs;
+                speak(card1.dataset.char);
+                createRewardStar(card1.offsetLeft + 50, card1.offsetTop);
+                if (matchedPairs === 6) {
+                    setTimeout(() => {
+                        speak('太棒了！你完成了所有配对！');
+                        showCelebration();
+                    }, 500);
+                }
+            } else {
+                card1.classList.remove('flipped');
+                card2.classList.remove('flipped');
+                card1.innerHTML = '✨';
+                card2.innerHTML = '✨';
+            }
+            flippedCards = [];
+        }
+
+        // 庆祝动画
+        function showCelebration() {
+            const cel = document.getElementById('celebration');
+            cel.style.display = 'block';
+            setTimeout(() => cel.style.display = 'none', 1500);
+        }
+
+        // 键盘控制
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        // 触摸滑动
+        let touchStartX = 0;
+        document.addEventListener('touchstart', e => touchStartX = e.changedTouches[0].screenX);
+        document.addEventListener('touchend', e => {
+            const diff = touchStartX - e.changedTouches[0].screenX;
+            if (Math.abs(diff) > 50) diff > 0 ? nextSlide() : prevSlide();
+        });
+
+        // 初始化
+        window.onload = function() {
+            createStars();
+            if (window.speechSynthesis) window.speechSynthesis.getVoices();
+        };
+    </script>
+</body>
+</html>
