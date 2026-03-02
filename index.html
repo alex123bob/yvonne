@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📚 学习页面导航中心</title>
+    <meta name="description" content="自动生成的HTML文件导航页面">
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', 'Ma Shan Zheng', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .star {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 20px;
+            animation: twinkle 3s infinite, float 5s ease-in-out infinite;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            padding: 50px 40px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.3);
+            max-width: 700px;
+            width: 100%;
+            position: relative;
+            z-index: 10;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+            font-size: 2.5em;
+            font-weight: 900;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+
+        .page-list {
+            list-style: none;
+        }
+
+        .page-item {
+            margin-bottom: 20px;
+            animation: slideIn 0.5s ease-out backwards;
+        }
+
+        .page-item:nth-child(1) { animation-delay: 0.1s; }
+        .page-item:nth-child(2) { animation-delay: 0.2s; }
+        .page-item:nth-child(3) { animation-delay: 0.3s; }
+        .page-item:nth-child(4) { animation-delay: 0.4s; }
+        .page-item:nth-child(5) { animation-delay: 0.5s; }
+        .page-item:nth-child(6) { animation-delay: 0.6s; }
+        .page-item:nth-child(7) { animation-delay: 0.7s; }
+        .page-item:nth-child(8) { animation-delay: 0.8s; }
+        .page-item:nth-child(9) { animation-delay: 0.9s; }
+        .page-item:nth-child(10) { animation-delay: 1.0s; }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .page-link {
+            display: block;
+            padding: 20px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 15px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .page-link:hover::before {
+            left: 100%;
+        }
+
+        .page-link:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 30px rgba(102, 126, 234, 0.5);
+        }
+
+        .page-link:active {
+            transform: translateY(-2px) scale(0.98);
+        }
+
+        .page-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .page-description {
+            font-size: 0.95em;
+            opacity: 0.95;
+            line-height: 1.4;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #888;
+            font-size: 0.9em;
+        }
+
+    </style>
+
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+
+    <div class="container">
+        <h1>📚 学习页面导航中心</h1>
+        <p class="subtitle">选择一个页面开始学习吧！✨</p>
+        
+        <ul class="page-list" id="pageList"></ul>
+
+        <div class="footer">
+            <span id="generatedTime"></span>
+        </div>
+    </div>
+
+    <script src="page-list.js"></script>
+    <script>
+        // Render page list
+        if (window.PAGE_LIST && Array.isArray(window.PAGE_LIST)) {
+            const pageList = document.getElementById('pageList');
+            
+            window.PAGE_LIST.forEach(page => {
+                const li = document.createElement('li');
+                li.className = 'page-item';
+                
+                const link = document.createElement('a');
+                link.href = 'pages/' + page.file;
+                link.className = 'page-link';
+                
+                const title = document.createElement('div');
+                title.className = 'page-title';
+                title.textContent = page.title;
+                
+                const desc = document.createElement('div');
+                desc.className = 'page-description';
+                desc.textContent = page.description;
+                
+                link.appendChild(title);
+                link.appendChild(desc);
+                li.appendChild(link);
+                pageList.appendChild(li);
+            });
+            
+            // Display generation time
+            if (window.GENERATED_TIME) {
+                const date = new Date(window.GENERATED_TIME);
+                document.getElementById('generatedTime').textContent = date.toLocaleString('zh-CN');
+            }
+        }
+
+        // Create dynamic stars
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starSymbols = ['✨', '⭐', '💫', '🌟'];
+            
+            for (let i = 0; i < 20; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.textContent = starSymbols[Math.floor(Math.random() * starSymbols.length)];
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                star.style.animationDuration = (Math.random() * 2 + 3) + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        createStars();
+    </script>
+</body>
+</html>

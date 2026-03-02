@@ -24,3 +24,6 @@ wheels/
 # Virtual environments
 venv/
 ENV
+# Auto-generated file - regenerate with ./generate.sh
+page-list.js
+.DS_Store
